@@ -16,5 +16,16 @@ services:
       timeout: 3s
       retries: 5
 
+  mock-competitor:
+    build:
+      context: ./mock-competitor
+      dockerfile: Dockerfile
+    container_name: marketscout-mock-competitor
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      PORT: 4000
+      MOCK_TOGGLE_TOKEN: change-me
+
 volumes:
   marketscout-postgres-data:

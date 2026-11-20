@@ -1,0 +1,12 @@
+{
+  "name": "mock-competitor",
+  "version": "1.0.0",
+  "description": "Mock Competitor SaaS pricing site for MarketScout AI testing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
