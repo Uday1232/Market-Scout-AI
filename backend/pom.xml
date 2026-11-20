@@ -26,6 +26,7 @@
 		<jsoup.version>1.18.3</jsoup.version>
 		<flexmark.version>0.64.8</flexmark.version>
 		<bucket4j.version>8.10.1</bucket4j.version>
+		<crawler-commons.version>1.6</crawler-commons.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<owasp.version>12.1.0</owasp.version>
 	</properties>
@@ -99,6 +100,13 @@
 			<groupId>com.bucket4j</groupId>
 			<artifactId>bucket4j-core</artifactId>
 			<version>${bucket4j.version}</version>
+		</dependency>
+
+		<!-- Robots.txt Parsing (RFC-compliant) -->
+		<dependency>
+			<groupId>com.github.crawler-commons</groupId>
+			<artifactId>crawler-commons</artifactId>
+			<version>${crawler-commons.version}</version>
 		</dependency>
 
 		<!-- Testing Dependencies -->

@@ -32,7 +32,9 @@ app.use((req, res, next) => {
   }
 
   if (state.wafBlock) {
-    return res.status(403).send('<html><body><h1>403 Forbidden - WAF Protection Activated</h1></body></html>');
+    res.set('cf-ray', '8b123456789-mock');
+    res.set('server', 'cloudflare');
+    return res.status(403).send('<html><head><title>Just a moment...</title></head><body><h1>403 Forbidden - Cloudflare WAF Protection Activated</h1></body></html>');
   }
 
   if (state.slow) {
