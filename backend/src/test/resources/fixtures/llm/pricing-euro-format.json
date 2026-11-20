@@ -1,0 +1,28 @@
+{
+  "currency": "EUR",
+  "billingNote": "Inklusive 19% MwSt.",
+  "tiers": [
+    {
+      "name": "Basis-Paket",
+      "monthlyPrice": 29.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "29,00 € pro Monat",
+      "features": [
+        "5 Wettbewerber-Tracker",
+        "Tägliche Aktualisierungen"
+      ]
+    },
+    {
+      "name": "Professional-Paket",
+      "monthlyPrice": 79.0,
+      "annualMonthlyPrice": 1299.0,
+      "pricingModel": "FLAT",
+      "priceText": "79,00 € / Monat",
+      "features": [
+        "Unbegrenzte Tracker",
+        "Echtzeit-Benachrichtigungen per Slack"
+      ]
+    }
+  ]
+}

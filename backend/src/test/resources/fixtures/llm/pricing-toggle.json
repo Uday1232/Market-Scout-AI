@@ -1,0 +1,29 @@
+{
+  "currency": "USD",
+  "billingNote": "Annual (Save 20%)",
+  "tiers": [
+    {
+      "name": "Starter",
+      "monthlyPrice": 20.0,
+      "annualMonthlyPrice": 16.0,
+      "pricingModel": "FLAT",
+      "priceText": "$20 / month",
+      "features": [
+        "Core Intelligence",
+        "Standard Alerts"
+      ]
+    },
+    {
+      "name": "Scale",
+      "monthlyPrice": 60.0,
+      "annualMonthlyPrice": 48.0,
+      "pricingModel": "FLAT",
+      "priceText": "$60 / month",
+      "features": [
+        "Hourly Scans",
+        "Webhooks & Integrations",
+        "10 User Seats"
+      ]
+    }
+  ]
+}

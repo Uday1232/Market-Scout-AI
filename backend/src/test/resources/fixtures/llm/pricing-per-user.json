@@ -1,0 +1,28 @@
+{
+  "currency": "USD",
+  "billingNote": "Billed monthly per active seat",
+  "tiers": [
+    {
+      "name": "Collaborate",
+      "monthlyPrice": 25.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "PER_USER",
+      "priceText": "$25 per user / month",
+      "features": [
+        "Shared workspaces",
+        "Role permissions"
+      ]
+    },
+    {
+      "name": "Organization",
+      "monthlyPrice": 50.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "PER_USER",
+      "priceText": "$50 per user / month",
+      "features": [
+        "Centralized billing",
+        "SAML SSO integration"
+      ]
+    }
+  ]
+}

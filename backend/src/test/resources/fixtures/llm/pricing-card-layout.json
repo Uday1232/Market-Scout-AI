@@ -1,0 +1,44 @@
+{
+  "currency": "USD",
+  "billingNote": null,
+  "tiers": [
+    {
+      "name": "Starter",
+      "monthlyPrice": 19.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$19 / month",
+      "features": [
+        "3 Projects",
+        "Community Support",
+        "Basic Analytics"
+      ]
+    },
+    {
+      "name": "Pro",
+      "monthlyPrice": 49.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$49 / month",
+      "features": [
+        "15 Projects",
+        "Priority Support",
+        "Advanced Analytics",
+        "Custom Exports"
+      ]
+    },
+    {
+      "name": "Team",
+      "monthlyPrice": 99.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$99 / month",
+      "features": [
+        "Unlimited Projects",
+        "24/7 Phone Support",
+        "White-label Reports",
+        "Audit Logs"
+      ]
+    }
+  ]
+}

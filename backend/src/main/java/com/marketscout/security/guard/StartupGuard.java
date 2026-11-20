@@ -21,6 +21,9 @@ public class StartupGuard {
     @Value("${app.encryption.key:}")
     private String encryptionKey;
 
+    @Value("${app.extraction.consensus-runs:2}")
+    private int extractionConsensusRuns;
+
     public StartupGuard(Environment environment) {
         this.environment = environment;
     }
@@ -51,6 +54,12 @@ public class StartupGuard {
         if (encryptionKey == null || encryptionKey.trim().isEmpty()) {
             throw new IllegalStateException(
                 "FATAL [StartupGuard]: ENCRYPTION_KEY must be configured in production!"
+            );
+        }
+
+        if (extractionConsensusRuns < 2) {
+            throw new IllegalStateException(
+                "FATAL [StartupGuard]: EXTRACTION_CONSENSUS_RUNS must be >= 2 in production! Found: " + extractionConsensusRuns
             );
         }
     }

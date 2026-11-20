@@ -1,0 +1,38 @@
+{
+  "currency": "USD",
+  "billingNote": null,
+  "tiers": [
+    {
+      "name": "Developer",
+      "monthlyPrice": 0.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FREE",
+      "priceText": "$0 / month",
+      "features": [
+        "For individuals building side projects."
+      ]
+    },
+    {
+      "name": "Business",
+      "monthlyPrice": 120.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$120 / month",
+      "features": [
+        "For growing product teams."
+      ]
+    },
+    {
+      "name": "Enterprise Custom",
+      "monthlyPrice": null,
+      "annualMonthlyPrice": null,
+      "pricingModel": "CUSTOM",
+      "priceText": "Contact sales",
+      "features": [
+        "Dedicated account executive",
+        "Custom SLA",
+        "On-prem deployment options"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "currency": "USD",
+  "billingNote": null,
+  "tiers": [
+    {
+      "name": "Pro Plan",
+      "monthlyPrice": 49.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$49 per month",
+      "features": [
+        "5 Competitors Monitored",
+        "Instant Webhook Notifications",
+        "Daily Scans"
+      ]
+    }
+  ]
+}

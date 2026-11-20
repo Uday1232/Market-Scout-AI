@@ -42,3 +42,36 @@ app:
     key-id: ${ENCRYPTION_KEY_ID:k1}
   ssrf:
     allowed-private-hosts: ${SSRF_ALLOWED_PRIVATE_HOSTS:}
+  extraction:
+    consensus-runs: ${EXTRACTION_CONSENSUS_RUNS:2}
+    timeout-seconds: ${LLM_TIMEOUT_SECONDS:60}
+  llm:
+    provider: ${LLM_PROVIDER:ollama}
+    gemini:
+      base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-1.5-flash}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:llama3.2}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+app:
+  extraction:
+    consensus-runs: 1
+    timeout-seconds: 180
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+app:
+  extraction:
+    consensus-runs: 2
+  llm:
+    provider: fake

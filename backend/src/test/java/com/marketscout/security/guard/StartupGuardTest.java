@@ -68,6 +68,22 @@ class StartupGuardTest {
     }
 
     @Test
+    void prodProfile_throwsIfExtractionConsensusRunsIsLessThanTwo() {
+        MockEnvironment env = new MockEnvironment();
+        env.setActiveProfiles("prod");
+
+        StartupGuard guard = new StartupGuard(env);
+        ReflectionTestUtils.setField(guard, "allowedPrivateHosts", "");
+        ReflectionTestUtils.setField(guard, "sessionCookieSecure", true);
+        ReflectionTestUtils.setField(guard, "encryptionKey", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
+        ReflectionTestUtils.setField(guard, "extractionConsensusRuns", 1);
+
+        assertThatThrownBy(guard::validateProductionSettings)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("EXTRACTION_CONSENSUS_RUNS must be >= 2 in production");
+    }
+
+    @Test
     void prodProfile_passesWhenAllInvariantsAreSatisfied() {
         MockEnvironment env = new MockEnvironment();
         env.setActiveProfiles("prod");
@@ -76,6 +92,7 @@ class StartupGuardTest {
         ReflectionTestUtils.setField(guard, "allowedPrivateHosts", "");
         ReflectionTestUtils.setField(guard, "sessionCookieSecure", true);
         ReflectionTestUtils.setField(guard, "encryptionKey", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
+        ReflectionTestUtils.setField(guard, "extractionConsensusRuns", 2);
 
         assertThatCode(guard::validateProductionSettings).doesNotThrowAnyException();
     }

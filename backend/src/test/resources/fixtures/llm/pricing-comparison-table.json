@@ -1,0 +1,45 @@
+{
+  "currency": "USD",
+  "billingNote": null,
+  "tiers": [
+    {
+      "name": "Starter",
+      "monthlyPrice": 0.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FREE",
+      "priceText": "$0 / month",
+      "features": [
+        "1 Tracker",
+        "Weekly",
+        "Email",
+        "No"
+      ]
+    },
+    {
+      "name": "Professional",
+      "monthlyPrice": 49.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$49 / month",
+      "features": [
+        "10 Trackers",
+        "Daily",
+        "Email, Slack, Discord",
+        "Yes"
+      ]
+    },
+    {
+      "name": "Enterprise",
+      "monthlyPrice": 199.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$199 / month",
+      "features": [
+        "Unlimited Trackers",
+        "Real-time",
+        "All Channels & Webhooks",
+        "Dedicated Endpoint"
+      ]
+    }
+  ]
+}

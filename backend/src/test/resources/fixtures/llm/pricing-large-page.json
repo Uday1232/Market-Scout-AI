@@ -1,0 +1,22 @@
+{
+  "currency": "USD",
+  "billingNote": null,
+  "tiers": [
+    {
+      "name": "Standard Tier",
+      "monthlyPrice": 49.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$49/mo",
+      "features": []
+    },
+    {
+      "name": "Executive Tier",
+      "monthlyPrice": 199.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "$199/mo",
+      "features": []
+    }
+  ]
+}

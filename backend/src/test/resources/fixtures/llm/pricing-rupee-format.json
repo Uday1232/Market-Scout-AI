@@ -1,0 +1,39 @@
+{
+  "currency": "INR",
+  "billingNote": "GST extra as applicable",
+  "tiers": [
+    {
+      "name": "Growth India",
+      "monthlyPrice": 999.0,
+      "annualMonthlyPrice": null,
+      "pricingModel": "FLAT",
+      "priceText": "₹999 per month",
+      "features": [
+        "UPI & NetBanking supported",
+        "Up to 3 brands tracked"
+      ]
+    },
+    {
+      "name": "Scale India",
+      "monthlyPrice": 4999.0,
+      "annualMonthlyPrice": 49990.0,
+      "pricingModel": "FLAT",
+      "priceText": "₹4,999 per month",
+      "features": [
+        "Automated competitor alerts",
+        "Priority Indian business hours support"
+      ]
+    },
+    {
+      "name": "Enterprise India",
+      "monthlyPrice": null,
+      "annualMonthlyPrice": 149000.0,
+      "pricingModel": "CUSTOM",
+      "priceText": "Rs 1,49,000 / year",
+      "features": [
+        "Custom GST invoicing",
+        "Dedicated account manager in IST"
+      ]
+    }
+  ]
+}
