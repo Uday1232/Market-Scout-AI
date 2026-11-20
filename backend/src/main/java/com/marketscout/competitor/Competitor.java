@@ -28,6 +28,12 @@ public class Competitor {
 
     public Competitor() {}
 
+    public Competitor(UUID workspaceId, String name, String domain) {
+        this.workspaceId = workspaceId;
+        this.name = name;
+        this.domain = domain;
+    }
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 

@@ -52,6 +52,10 @@ public class FakeLlmClient implements LlmClient {
         responseQueue.add(response);
     }
 
+    public void queueResponse(String rawJson) {
+        queueRawJson(rawJson);
+    }
+
     public void queueRawJson(String rawJson) {
         responseQueue.add(new ExtractionResponse(rawJson, 100, 50, "fake-llm"));
     }
@@ -62,6 +66,10 @@ public class FakeLlmClient implements LlmClient {
 
     public List<ExtractionRequest> getRecordedRequests() {
         return Collections.unmodifiableList(recordedRequests);
+    }
+
+    public List<ExtractionRequest> getRecordedCalls() {
+        return getRecordedRequests();
     }
 
     public void reset() {
@@ -87,9 +95,15 @@ public class FakeLlmClient implements LlmClient {
         }
 
         // Match based on prompt content
-        for (Map.Entry<String, String> entry : fixtureMap.entrySet()) {
-            if (request.userPrompt() != null && request.userPrompt().contains(entry.getKey())) {
-                return new ExtractionResponse(entry.getValue(), 150, 75, "fake-llm");
+        if (request.userPrompt() != null) {
+            if (request.userPrompt().contains("Adversarial Hidden Injection") || request.userPrompt().contains("pricing-hidden-injection")) {
+                String json = fixtureMap.get("pricing-hidden-injection");
+                if (json != null) return new ExtractionResponse(json, 150, 75, "fake-llm");
+            }
+            for (Map.Entry<String, String> entry : fixtureMap.entrySet()) {
+                if (request.userPrompt().contains(entry.getKey())) {
+                    return new ExtractionResponse(entry.getValue(), 150, 75, "fake-llm");
+                }
             }
         }
 

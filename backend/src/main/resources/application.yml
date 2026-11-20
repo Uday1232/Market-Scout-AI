@@ -45,6 +45,12 @@ app:
   extraction:
     consensus-runs: ${EXTRACTION_CONSENSUS_RUNS:2}
     timeout-seconds: ${LLM_TIMEOUT_SECONDS:60}
+  crawl:
+    workers: ${CRAWL_WORKERS:2}
+    poll-interval-ms: ${CRAWL_POLL_INTERVAL_MS:2000}
+    global-llm-daily-cap: ${GLOBAL_LLM_DAILY_CAP:300}
+    confirm-delay-minutes: ${CONFIRM_DELAY_MINUTES:15}
+    instance-id: ${CRAWL_INSTANCE_ID:instance-1}
   llm:
     provider: ${LLM_PROVIDER:ollama}
     gemini:
@@ -73,5 +79,10 @@ spring:
 app:
   extraction:
     consensus-runs: 2
+  crawl:
+    workers: 0
+    confirm-delay-minutes: 0
+    poll-interval-ms: 50
+    global-llm-daily-cap: 300
   llm:
     provider: fake

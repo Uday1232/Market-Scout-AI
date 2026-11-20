@@ -11,7 +11,7 @@ public class TestLlmConfig {
 
     @Bean
     @Primary
-    public LlmClient fakeLlmClient() {
+    public FakeLlmClient fakeLlmClient() {
         return new FakeLlmClient();
     }
 }
