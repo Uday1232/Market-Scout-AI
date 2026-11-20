@@ -47,6 +47,16 @@ public class ArchitectureTest {
             )
             .because("Rule S1: java.net.URL.openConnection() bypasses SafeHttpClient SSRF protections");
 
+    /**
+     * Rule A4 / Phase 5: com.marketscout.diff must be pure Java and must not depend on LLM packages.
+     */
+    @ArchTest
+    public static final ArchRule diff_must_not_depend_on_llm =
+        noClasses()
+            .that().resideInAPackage("com.marketscout.diff..")
+            .should().dependOnClassesThat().resideInAPackage("com.marketscout.extract.llm..")
+            .because("Phase 5: Package com.marketscout.diff must be pure Java and must not depend on LLM packages");
+
     private static DescribedPredicate<JavaClass> isRestrictedHttpClientType() {
         return new DescribedPredicate<>("restricted outbound HTTP client type") {
             @Override

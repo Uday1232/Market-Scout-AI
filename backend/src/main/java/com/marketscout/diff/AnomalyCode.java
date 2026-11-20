@@ -1,0 +1,12 @@
+package com.marketscout.diff;
+
+public enum AnomalyCode {
+    PRICE_TO_ZERO,
+    PRICE_DROP_OVER_80,
+    PRICE_RISE_OVER_300,
+    TIER_COUNT_CHANGE_OVER_50_PERCENT,
+    ALL_PRICES_CHANGED,
+    INJECTION_SUSPECTED,
+    EXTRACTION_UNSTABLE,
+    SOURCE_TRUNCATED
+}
