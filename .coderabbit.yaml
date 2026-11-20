@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+tone_instructions: "Be concise, analytical, and actionable. Prioritize bug detection, security, architecture consistency, and performance."
+early_access: false
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+  tools:
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+  path_filters:
+    - "!**/.git/**"
+    - "!**/.gemini/**"
+    - "!**/.gsd/**"
+    - "!**/.agent/**"
+    - "!**/.agents/**"
+chat:
+  auto_reply: true

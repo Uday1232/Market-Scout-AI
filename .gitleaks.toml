@@ -1,0 +1,11 @@
+title = "MarketScout AI Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowed examples and test fixtures"
+paths = [
+  '''^\.env\.example$''',
+  '''backend/src/test/resources/fixtures/.*'''
+]

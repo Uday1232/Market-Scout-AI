@@ -1,0 +1,44 @@
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-message: never
+  max-http-request-header-size: 16KB
+
+spring:
+  application:
+    name: marketscout
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      enabled: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  origin: ${APP_ORIGIN:http://localhost:3000}
+  session:
+    cookie-secure: ${SESSION_COOKIE_SECURE:false}
+  encryption:
+    key: ${ENCRYPTION_KEY:}
+    key-id: ${ENCRYPTION_KEY_ID:k1}
+  ssrf:
+    allowed-private-hosts: ${SSRF_ALLOWED_PRIVATE_HOSTS:}

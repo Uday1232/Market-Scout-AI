@@ -1,0 +1,13 @@
+# Roo Code Instructions for MarketScout AI
+
+You are collaborating as an AI developer within the **MarketScout AI** project alongside Antigravity AI and CodeRabbit.
+
+## Core Rules & Methodology (Get Shit Done - GSD)
+- **Specification First**: Before writing or modifying code, check `.gsd/` specifications and roadmap. Do not implement architectural changes without an approved plan.
+- **State Hygiene**: Keep track of progress. After completing major tasks, record updates in `.gsd/STATE.md`.
+- **Clean Code & Testing**: Write clean, modular, self-documenting code with comprehensive unit/integration tests. Verify commands and code run without errors before marking tasks complete.
+- **Rules Reference**: Follow the canonical guidelines defined in [PROJECT_RULES.md](PROJECT_RULES.md) and [GSD-STYLE.md](GSD-STYLE.md).
+
+## Collaboration with Antigravity & CodeRabbit
+- **CodeRabbit Reviews**: When CodeRabbit provides review feedback or automated fixes, review the diff carefully, verify correctness, and apply the recommended improvements.
+- **Git Hygiene**: Do not commit secrets (`.env`), build artifacts, or temporary files. Keep commit messages concise, descriptive, and formatted per conventional commits (e.g. `feat:`, `fix:`, `refactor:`).
