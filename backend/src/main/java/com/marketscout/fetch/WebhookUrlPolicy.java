@@ -42,9 +42,6 @@ public class WebhookUrlPolicy {
         }
 
         int port = uri.getPort();
-        if (customAllowedHosts == null && port != -1 && port != 443) {
-            throw new UrlBlockedException("Webhook port must be 443, found: " + port);
-        }
 
         String host = uri.getHost();
         if (host == null) {
@@ -59,13 +56,16 @@ public class WebhookUrlPolicy {
 
         if (customAllowedHosts != null) {
             String hostPort = port != -1 ? host + ":" + port : host;
-            if (!customAllowedHosts.contains(host) && !customAllowedHosts.contains(hostPort)) {
-                throw new UrlBlockedException("Webhook host not allowed: " + host);
+            if (customAllowedHosts.contains(host) || customAllowedHosts.contains(hostPort)) {
+                if (!path.startsWith("/services/") && !path.startsWith("/api/webhooks/")) {
+                    throw new UrlBlockedException("Webhook path must start with /services/ or /api/webhooks/");
+                }
+                return uri;
             }
-            if (!path.startsWith("/services/") && !path.startsWith("/api/webhooks/")) {
-                throw new UrlBlockedException("Webhook path must start with /services/ or /api/webhooks/");
-            }
-            return uri;
+        }
+
+        if (port != -1 && port != 443) {
+            throw new UrlBlockedException("Webhook port must be 443, found: " + port);
         }
 
         if (host.equals("hooks.slack.com")) {

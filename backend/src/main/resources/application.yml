@@ -82,8 +82,13 @@ app:
 spring:
   config:
     activate:
-      on-profile: test
+      on-profile: test | testcontainers
 app:
+  encryption:
+    key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+    key-id: "k1"
+  ssrf:
+    allowed-private-hosts: localhost,127.0.0.1
   extraction:
     consensus-runs: 2
   crawl:
@@ -91,5 +96,7 @@ app:
     confirm-delay-minutes: 0
     poll-interval-ms: 50
     global-llm-daily-cap: 300
+  alert:
+    dispatch-interval-ms: 600000
   llm:
     provider: fake

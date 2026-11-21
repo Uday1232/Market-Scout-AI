@@ -39,12 +39,25 @@ public class FetchConfig {
     }
 
     @Bean
+    public WebhookUrlPolicy webhookUrlPolicy(
+        @Value("${app.ssrf.allowed-private-hosts:}") String allowedHostsStr
+    ) {
+        Set<String> allowedHosts = Arrays.stream(allowedHostsStr.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .collect(Collectors.toSet());
+        return allowedHosts.isEmpty() ? new WebhookUrlPolicy() : new WebhookUrlPolicy(allowedHosts);
+    }
+
+    @Bean
     public SafeHttpClient safeHttpClient(
         UrlPolicy urlPolicy,
         ValidatingDnsResolver dnsResolver,
+        WebhookUrlPolicy webhookUrlPolicy,
+        java.util.Optional<javax.net.ssl.SSLContext> sslContextOpt,
         @Value("${app.fetch.crawler-contact-url:https://marketscout.ai/bot}") String crawlerContactUrl
     ) {
-        return new SafeHttpClient(urlPolicy, dnsResolver, crawlerContactUrl);
+        return new SafeHttpClient(urlPolicy, dnsResolver, crawlerContactUrl, sslContextOpt.orElse(null), webhookUrlPolicy);
     }
 
     @Bean

@@ -11,6 +11,7 @@ import java.util.UUID;
 public interface AlertChannelRepository extends JpaRepository<AlertChannel, UUID> {
     Optional<AlertChannel> findByIdAndWorkspaceId(UUID id, UUID workspaceId);
     List<AlertChannel> findAllByWorkspaceId(UUID workspaceId);
+    long countByWorkspaceId(UUID workspaceId);
     boolean existsByIdAndWorkspaceId(UUID id, UUID workspaceId);
     void deleteByIdAndWorkspaceId(UUID id, UUID workspaceId);
 }
