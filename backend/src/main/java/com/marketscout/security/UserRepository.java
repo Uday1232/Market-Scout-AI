@@ -15,4 +15,5 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByEmailIgnoreCaseAndWorkspaceId(String email, UUID workspaceId);
     boolean existsByIdAndWorkspaceId(UUID id, UUID workspaceId);
     void deleteByIdAndWorkspaceId(UUID id, UUID workspaceId);
+    long countByWorkspaceIdAndRole(UUID workspaceId, String role);
 }

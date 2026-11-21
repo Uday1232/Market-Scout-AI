@@ -37,6 +37,13 @@ app:
   origin: ${APP_ORIGIN:http://localhost:3000}
   session:
     cookie-secure: ${SESSION_COOKIE_SECURE:false}
+  auth:
+    registration-enabled: ${REGISTRATION_ENABLED:false}
+    demo-enabled: ${DEMO_ENABLED:true}
+    bootstrap-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    bootstrap-admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  security:
+    trusted-proxies: ${TRUSTED_PROXIES:127.0.0.1,::1,0:0:0:0:0:0:0:1}
   encryption:
     key: ${ENCRYPTION_KEY:}
     key-id: ${ENCRYPTION_KEY_ID:k1}

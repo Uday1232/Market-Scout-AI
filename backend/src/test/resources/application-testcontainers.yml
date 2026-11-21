@@ -23,3 +23,10 @@ app:
     poll-interval-ms: 50
     rate-limit-seconds: 0
     global-llm-daily-cap: 300
+  auth:
+    registration-enabled: false
+    demo-enabled: true
+    bootstrap-admin-email: ""
+    bootstrap-admin-password: ""
+  security:
+    trusted-proxies: "127.0.0.1,::1,0:0:0:0:0:0:0:1"
