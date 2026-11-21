@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.UUID;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,7 @@ public class CrawlOrchestrator implements JobExecutor {
     private final ObjectMapper objectMapper;
     private final PlatformTransactionManager transactionManager;
     private final int confirmDelayMinutes;
+    private final ConfirmationPolicy confirmationPolicy;
 
     @Autowired
     public CrawlOrchestrator(
@@ -84,7 +86,8 @@ public class CrawlOrchestrator implements JobExecutor {
         ConfirmationService confirmationService,
         @Autowired(required = false) ObjectMapper objectMapper,
         @Autowired(required = false) PlatformTransactionManager transactionManager,
-        @Value("${app.crawl.confirm-delay-minutes:15}") int confirmDelayMinutes
+        @Value("${app.crawl.confirm-delay-minutes:15}") int confirmDelayMinutes,
+        @Autowired(required = false) ConfirmationPolicy confirmationPolicy
     ) {
         this.urlPolicy = urlPolicy;
         this.robotsService = robotsService;
@@ -106,6 +109,36 @@ public class CrawlOrchestrator implements JobExecutor {
         this.objectMapper = objectMapper != null ? objectMapper : JsonMapper.builder().build();
         this.transactionManager = transactionManager;
         this.confirmDelayMinutes = confirmDelayMinutes;
+        this.confirmationPolicy = confirmationPolicy;
+    }
+
+    public CrawlOrchestrator(
+        UrlPolicy urlPolicy,
+        RobotsService robotsService,
+        DomainRateLimiter domainRateLimiter,
+        SafeHttpClient safeHttpClient,
+        ContentPipeline contentPipeline,
+        PricingExtractor pricingExtractor,
+        PricingDiffService pricingDiffService,
+        TierNormalizer tierNormalizer,
+        UsageService usageService,
+        AlertOutbox alertOutbox,
+        CrawlMetrics crawlMetrics,
+        MonitoredUrlRepository monitoredUrlRepository,
+        CrawlSnapshotRepository crawlSnapshotRepository,
+        ChangeEventRepository changeEventRepository,
+        PricePointRepository pricePointRepository,
+        CrawlJobRepository crawlJobRepository,
+        ConfirmationService confirmationService,
+        ObjectMapper objectMapper,
+        PlatformTransactionManager transactionManager,
+        int confirmDelayMinutes
+    ) {
+        this(urlPolicy, robotsService, domainRateLimiter, safeHttpClient, contentPipeline,
+             pricingExtractor, pricingDiffService, tierNormalizer, usageService, alertOutbox,
+             crawlMetrics, monitoredUrlRepository, crawlSnapshotRepository, changeEventRepository,
+             pricePointRepository, crawlJobRepository, confirmationService, objectMapper,
+             transactionManager, confirmDelayMinutes, null);
     }
 
     @Override
@@ -318,7 +351,8 @@ public class CrawlOrchestrator implements JobExecutor {
             crawlMetrics.incrementSuccess();
             log.info("[CrawlOrchestrator] Anomalies detected for URL {}; flagged NEEDS_REVIEW", url.getId());
 
-        } else if (diffResult.severity() == Severity.HIGH && confirmDelayMinutes > 0) {
+        } else if (diffResult.severity() == Severity.HIGH && getEffectiveConfirmDelayMinutes(url.getWorkspaceId()) > 0) {
+            int delayMinutes = getEffectiveConfirmDelayMinutes(url.getWorkspaceId());
             // HIGH severity without anomalies -> PENDING_CONFIRMATION and queue confirmation job
             runInTransaction(() -> {
                 markJobDone(job);
@@ -349,7 +383,7 @@ public class CrawlOrchestrator implements JobExecutor {
                 confirmJob.setKind("CONFIRMATION");
                 confirmJob.setStatus("QUEUED");
                 confirmJob.setRelatedChangeEventId(event.getId());
-                confirmJob.setRunAt(Instant.now().plus(Duration.ofMinutes(confirmDelayMinutes)));
+                confirmJob.setRunAt(Instant.now().plus(Duration.ofMinutes(delayMinutes)));
                 crawlJobRepository.save(confirmJob);
 
                 url.setStatus("QUEUED");
@@ -475,6 +509,13 @@ public class CrawlOrchestrator implements JobExecutor {
             job.setFinishedAt(Instant.now());
             crawlJobRepository.saveAndFlush(job);
         }
+    }
+
+    private int getEffectiveConfirmDelayMinutes(UUID workspaceId) {
+        if (confirmationPolicy != null) {
+            return confirmationPolicy.getDelayMinutes(workspaceId);
+        }
+        return confirmDelayMinutes;
     }
 
     private void runInTransaction(Runnable action) {

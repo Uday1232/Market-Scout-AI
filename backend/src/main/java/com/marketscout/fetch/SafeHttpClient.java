@@ -204,6 +204,33 @@ public class SafeHttpClient implements Closeable {
         }
     }
 
+    public int postControlJson(String url, String jsonBody, Map<String, String> headers) {
+        UrlPolicy.ValidatedUrl validated = urlPolicy.validate(url);
+
+        HttpPost request = new HttpPost(validated.uri());
+        request.setHeader("Content-Type", "application/json");
+        request.setHeader("User-Agent", userAgent);
+        if (headers != null) {
+            headers.forEach(request::setHeader);
+        }
+        request.setEntity(new StringEntity(jsonBody != null ? jsonBody : "{}", ContentType.APPLICATION_JSON));
+
+        RequestConfig requestConfig = RequestConfig.custom()
+            .setRedirectsEnabled(false)
+            .setConnectTimeout(Timeout.ofSeconds(5))
+            .setResponseTimeout(Timeout.ofSeconds(10))
+            .build();
+        request.setConfig(requestConfig);
+
+        try (CloseableHttpResponse response = httpClient.execute(request)) {
+            return response.getCode();
+        } catch (SocketTimeoutException e) {
+            throw new FetchTimeoutException("Control POST timed out: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new FetchException("Network error during control POST: " + e.getMessage(), e);
+        }
+    }
+
     private boolean isValidContentType(String contentType, boolean isRobots) {
         if (contentType == null || contentType.isBlank()) {
             return false;

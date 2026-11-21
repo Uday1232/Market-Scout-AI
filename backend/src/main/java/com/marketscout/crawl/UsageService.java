@@ -85,6 +85,27 @@ public class UsageService implements LlmBudget {
         return rows > 0;
     }
 
+    @Transactional(readOnly = true)
+    public boolean hasAvailableLlmBudget(UUID workspaceId) {
+        LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);
+
+        // Check global daily cap
+        String globalSumSql = "SELECT COALESCE(SUM(llm_calls), 0) FROM usage_daily WHERE day = ?";
+        Integer globalTotal = jdbcTemplate.queryForObject(globalSumSql, Integer.class, Date.valueOf(today));
+        if (globalTotal != null && globalTotal >= globalLlmDailyCap) {
+            return false;
+        }
+
+        Workspace ws = workspaceRepository.findById(workspaceId)
+            .orElseThrow(() -> new IllegalArgumentException("Workspace not found: " + workspaceId));
+        int limit = ws.getDailyLlmCallLimit();
+
+        String wsSql = "SELECT COALESCE(llm_calls, 0) FROM usage_daily WHERE workspace_id = ? AND day = ?";
+        var list = jdbcTemplate.query(wsSql, (rs, rowNum) -> rs.getInt(1), workspaceId, Date.valueOf(today));
+        int wsTotal = list.isEmpty() ? 0 : list.get(0);
+        return wsTotal < limit;
+    }
+
     @Transactional
     public void recordTokens(UUID workspaceId, long promptTokens, long completionTokens) {
         LocalDate today = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC);

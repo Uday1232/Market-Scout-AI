@@ -3,15 +3,18 @@
 import React, { useState } from 'react';
 import { Globe, Building2, TrendingUp, AlertCircle, RefreshCw } from 'lucide-react';
 import { useDashboard } from '@/lib/hooks/useDashboard';
+import { useAuth } from '@/lib/hooks/useAuth';
 import { Header } from '@/components/layout/Header';
 import { KpiCard } from '@/components/dashboard/KpiCard';
 import { PricingMatrix } from '@/components/dashboard/PricingMatrix';
 import { PriceTrendChart } from '@/components/dashboard/PriceTrendChart';
+import { DemoScenarioPanel } from '@/components/dashboard/DemoScenarioPanel';
 import { Button } from '@/components/ui/Button';
 import { ErrorBanner } from '@/components/ui/ErrorBanner';
 
 export default function DashboardPage() {
   const [activeRank, setActiveRank] = useState<'ENTRY' | 'MID' | 'TOP'>('ENTRY');
+  const { user } = useAuth();
 
   const {
     summary,
@@ -41,6 +44,11 @@ export default function DashboardPage() {
 
       <div className="p-8 max-w-7xl mx-auto w-full space-y-8">
         {hasError && <ErrorBanner onRetry={refetchAll} message="Failed to load some dashboard metrics." />}
+
+        {/* Demo Interactive Evaluation Sandbox */}
+        {user?.demoWorkspace && (
+          <DemoScenarioPanel onScenarioComplete={refetchAll} />
+        )}
 
         {/* Four Main KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">

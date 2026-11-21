@@ -178,3 +178,13 @@ export interface ApiProblem {
   detail?: string;
   code?: string;
 }
+
+export type DemoScenarioStep = 'reset' | 'price-drop' | 'add-feature' | 'remove-feature';
+
+export interface DemoScenarioResponse {
+  jobId: string;
+  step: DemoScenarioStep;
+  status: string;
+  message: string;
+}
+

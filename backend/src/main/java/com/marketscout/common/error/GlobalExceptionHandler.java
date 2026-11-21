@@ -72,7 +72,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problem.setTitle("Too Many Requests");
         problem.setType(URI.create("urn:problem-type:too-many-requests"));
         problem.setProperty("code", ErrorCode.RATE_LIMITED.getCode());
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(problem);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(problem);
     }
 
     @ExceptionHandler(ScanCooldownException.class)
