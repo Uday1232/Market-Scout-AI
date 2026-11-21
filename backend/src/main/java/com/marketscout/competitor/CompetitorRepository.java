@@ -14,4 +14,5 @@ public interface CompetitorRepository extends JpaRepository<Competitor, UUID> {
     Optional<Competitor> findByWorkspaceIdAndDomain(UUID workspaceId, String domain);
     boolean existsByIdAndWorkspaceId(UUID id, UUID workspaceId);
     void deleteByIdAndWorkspaceId(UUID id, UUID workspaceId);
+    long countByWorkspaceId(UUID workspaceId);
 }

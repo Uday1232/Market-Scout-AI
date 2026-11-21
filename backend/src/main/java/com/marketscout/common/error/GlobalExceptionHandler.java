@@ -1,5 +1,10 @@
 package com.marketscout.common.error;
 
+import com.marketscout.change.InvalidCursorException;
+import com.marketscout.change.StaleEventException;
+import com.marketscout.crawl.BudgetExceededException;
+import com.marketscout.crawl.ScanCooldownException;
+import com.marketscout.fetch.UrlBlockedException;
 import com.marketscout.security.*;
 import com.marketscout.tenancy.CannotDeleteLastAdminException;
 import com.marketscout.tenancy.CannotDeleteSelfException;
@@ -55,8 +60,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccountLockedException.class)
     public ResponseEntity<ProblemDetail> handleAccountLocked(AccountLockedException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
-        problem.setTitle("Account Locked");
-        problem.setType(URI.create("urn:problem-type:account-locked"));
+        problem.setTitle("Unauthorized");
+        problem.setType(URI.create("urn:problem-type:unauthorized"));
         problem.setProperty("code", ErrorCode.ACCOUNT_LOCKED.getCode());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problem);
     }
@@ -64,16 +69,72 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ProblemDetail> handleRateLimit(RateLimitExceededException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
-        problem.setTitle("Rate Limit Exceeded");
-        problem.setType(URI.create("urn:problem-type:rate-limit-exceeded"));
+        problem.setTitle("Too Many Requests");
+        problem.setType(URI.create("urn:problem-type:too-many-requests"));
         problem.setProperty("code", ErrorCode.RATE_LIMITED.getCode());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(problem);
+    }
+
+    @ExceptionHandler(ScanCooldownException.class)
+    public ResponseEntity<ProblemDetail> handleScanCooldown(ScanCooldownException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Too Many Requests");
+        problem.setType(URI.create("urn:problem-type:too-many-requests"));
+        problem.setProperty("code", ErrorCode.SCAN_COOLDOWN.getCode());
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .header(HttpHeaders.RETRY_AFTER, "60")
                 .body(problem);
     }
 
+    @ExceptionHandler(BudgetExceededException.class)
+    public ResponseEntity<ProblemDetail> handleBudgetExceeded(BudgetExceededException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+        problem.setTitle("Too Many Requests");
+        problem.setType(URI.create("urn:problem-type:too-many-requests"));
+        problem.setProperty("code", ErrorCode.LIMIT_EXCEEDED.getCode());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, "86400")
+                .body(problem);
+    }
+
+    @ExceptionHandler(UrlBlockedException.class)
+    public ResponseEntity<ProblemDetail> handleUrlBlocked(UrlBlockedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+        problem.setTitle("Unprocessable Entity");
+        problem.setType(URI.create("urn:problem-type:unprocessable-entity"));
+        problem.setProperty("code", ErrorCode.URL_BLOCKED.getCode());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+    }
+
+    @ExceptionHandler(LimitExceededException.class)
+    public ResponseEntity<ProblemDetail> handleLimitExceeded(LimitExceededException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+        problem.setTitle("Unprocessable Entity");
+        problem.setType(URI.create("urn:problem-type:unprocessable-entity"));
+        problem.setProperty("code", ErrorCode.LIMIT_EXCEEDED.getCode());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(problem);
+    }
+
+    @ExceptionHandler(StaleEventException.class)
+    public ResponseEntity<ProblemDetail> handleStaleEvent(StaleEventException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Conflict");
+        problem.setType(URI.create("urn:problem-type:conflict"));
+        problem.setProperty("code", ErrorCode.STALE_EVENT.getCode());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    @ExceptionHandler(InvalidCursorException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidCursor(InvalidCursorException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Bad Request");
+        problem.setType(URI.create("urn:problem-type:bad-request"));
+        problem.setProperty("code", ErrorCode.INVALID_CURSOR.getCode());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+    }
+
     @ExceptionHandler(DemoWorkspaceReadOnlyException.class)
-    public ResponseEntity<ProblemDetail> handleDemoReadOnly(DemoWorkspaceReadOnlyException ex) {
+    public ResponseEntity<ProblemDetail> handleDemoWorkspaceReadOnly(DemoWorkspaceReadOnlyException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         problem.setTitle("Forbidden");
         problem.setType(URI.create("urn:problem-type:forbidden"));

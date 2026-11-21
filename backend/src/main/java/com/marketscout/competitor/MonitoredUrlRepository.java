@@ -15,4 +15,5 @@ public interface MonitoredUrlRepository extends JpaRepository<MonitoredUrl, UUID
     Optional<MonitoredUrl> findByCompetitorIdAndUrl(UUID competitorId, String url);
     boolean existsByIdAndWorkspaceId(UUID id, UUID workspaceId);
     void deleteByIdAndWorkspaceId(UUID id, UUID workspaceId);
+    long countByWorkspaceId(UUID workspaceId);
 }
