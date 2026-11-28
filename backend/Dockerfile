@@ -1,6 +1,6 @@
 # Multi-stage Dockerfile for MarketScout AI Backend (Spring Boot / Java 21)
 # Supports linux/amd64 and linux/arm64
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder
+FROM maven:3.9-eclipse-temurin-26-alpine AS builder
 
 WORKDIR /build
 
