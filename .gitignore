@@ -23,3 +23,19 @@ Thumbs.db
 **/fixtures/local/
 *.pem
 *.key
+
+# AI Agent & IDE extension scaffolding
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+.clinerules
+.coderabbit.yaml
+AGENTS.md
+GSD-STYLE.md
+PROJECT_RULES.md
+VERSION
+model_capabilities.yaml
+
