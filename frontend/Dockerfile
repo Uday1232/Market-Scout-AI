@@ -1,12 +1,12 @@
 # Multi-stage Dockerfile for MarketScout AI Frontend (Next.js Standalone)
 # Supports linux/amd64 and linux/arm64
-FROM node:22.14.0-alpine3.21 AS deps
+FROM node:25.2.1-alpine3.21 AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
-FROM node:22.14.0-alpine3.21 AS builder
+FROM node:25.2.1-alpine3.21 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -16,7 +16,7 @@ ENV NODE_ENV=production
 
 RUN npm run build
 
-FROM node:22.14.0-alpine3.21 AS runner
+FROM node:25.2.1-alpine3.21 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
