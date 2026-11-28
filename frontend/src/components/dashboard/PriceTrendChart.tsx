@@ -36,15 +36,24 @@ export function PriceTrendChart({ trends, activeRank, onRankChange, isLoading }:
 
   // Collect all unique dates across all competitor series
   const allDatesSet = new Set<string>();
-  series.forEach((s) => s.dataPoints.forEach((p) => allDatesSet.add(p.date)));
+  series.forEach((s) => {
+    const pts = s.points || s.dataPoints || [];
+    pts.forEach((p) => {
+      const d = p.date || (p.timestamp ? new Date(p.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
+      if (d) allDatesSet.add(d);
+    });
+  });
   const sortedDates = Array.from(allDatesSet).sort();
 
   // Create unified timeline data points
   const chartData = sortedDates.map((date) => {
     const point: Record<string, string | number> = { date };
     series.forEach((s) => {
-      // Find exact or latest price up to this date
-      const match = s.dataPoints.find((dp) => dp.date === date);
+      const pts = s.points || s.dataPoints || [];
+      const match = pts.find((dp) => {
+        const d = dp.date || (dp.timestamp ? new Date(dp.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
+        return d === date;
+      });
       if (match) {
         point[s.competitorName] = match.price;
       }

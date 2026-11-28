@@ -58,7 +58,7 @@ export function useAuth() {
   });
 
   const isAdmin = user?.role === 'ADMIN';
-  const isDemo = Boolean(user?.demoWorkspace);
+  const isDemo = Boolean(user?.demoWorkspace ?? user?.isDemo);
   const canWrite = isAdmin && !isDemo;
 
   return {

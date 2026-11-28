@@ -112,6 +112,7 @@ public class CrawlWorker {
     }
 
     private void handleFailure(CrawlJob job, Exception e) {
+        log.error("[CrawlWorker] Job {} failed with exception: {}", job.getId(), e.getMessage(), e);
         String errorCode = extractErrorCode(e);
         log.warn("[CrawlWorker] Job {} failed with error code: {}", job.getId(), errorCode);
 

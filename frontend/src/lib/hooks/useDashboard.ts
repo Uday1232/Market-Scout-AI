@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
-import { CompetitorPricingMatrix, DashboardSummary, PriceTrendsResponse } from '../types';
+import { CompetitorPricingMatrix, DashboardSummary, PriceTrendsResponse, PricingMatrixResponse } from '../types';
 
 export function useDashboard(rank: 'ENTRY' | 'MID' | 'TOP' = 'ENTRY') {
   const summaryQuery = useQuery<DashboardSummary>({
@@ -8,9 +8,9 @@ export function useDashboard(rank: 'ENTRY' | 'MID' | 'TOP' = 'ENTRY') {
     queryFn: () => apiFetch<DashboardSummary>('/dashboard/summary'),
   });
 
-  const matrixQuery = useQuery<CompetitorPricingMatrix[]>({
+  const matrixQuery = useQuery<PricingMatrixResponse | CompetitorPricingMatrix[]>({
     queryKey: ['dashboard', 'matrix'],
-    queryFn: () => apiFetch<CompetitorPricingMatrix[]>('/dashboard/pricing-matrix'),
+    queryFn: () => apiFetch<PricingMatrixResponse | CompetitorPricingMatrix[]>('/dashboard/pricing-matrix'),
   });
 
   const trendsQuery = useQuery<PriceTrendsResponse>({
@@ -18,12 +18,16 @@ export function useDashboard(rank: 'ENTRY' | 'MID' | 'TOP' = 'ENTRY') {
     queryFn: () => apiFetch<PriceTrendsResponse>(`/dashboard/price-trends?rank=${rank}&months=6`),
   });
 
+  const matrixData: CompetitorPricingMatrix[] = Array.isArray(matrixQuery.data)
+    ? matrixQuery.data
+    : matrixQuery.data?.competitors || [];
+
   return {
     summary: summaryQuery.data,
     isSummaryLoading: summaryQuery.isLoading,
     summaryError: summaryQuery.error,
 
-    matrix: matrixQuery.data || [],
+    matrix: matrixData,
     isMatrixLoading: matrixQuery.isLoading,
     matrixError: matrixQuery.error,
 

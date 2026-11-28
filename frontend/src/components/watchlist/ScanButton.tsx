@@ -35,7 +35,13 @@ export function ScanButton({ urlId, disabled }: ScanButtonProps) {
         method: 'POST',
       });
 
-      pollJob(job.id);
+      const targetJobId = job.jobId || job.id;
+      if (targetJobId) {
+        pollJob(targetJobId);
+      } else {
+        setIsScanning(false);
+        setJobStatus(null);
+      }
     } catch (err: unknown) {
       setIsScanning(false);
       setJobStatus(null);

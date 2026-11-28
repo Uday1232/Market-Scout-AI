@@ -57,8 +57,10 @@ class IpBlocklistTest {
         "fe80::1", "febf::1",
         // ff00::/8 (IPv6 multicast)
         "ff02::1",
-        // 64:ff9b::/96 (NAT64)
-        "64:ff9b::192.0.2.1"
+        // 64:ff9b::/96 (NAT64 with private target, e.g. 192.0.2.1, 127.0.0.1, 169.254.169.254)
+        "64:ff9b::192.0.2.1",
+        "64:ff9b::127.0.0.1",
+        "64:ff9b::169.254.169.254"
     })
     @DisplayName("Should detect blocked IPs across all Section 9.1 A3 CIDR ranges")
     void shouldBlockForbiddenAddresses(String ip) throws UnknownHostException {
@@ -75,7 +77,10 @@ class IpBlocklistTest {
         "93.184.216.34",
         "142.250.190.46",
         "2606:4700:4700::1111",
-        "2001:4860:4860::8888"
+        "2001:4860:4860::8888",
+        // NAT64 mapping for public addresses
+        "64:ff9b::93.184.216.34",
+        "64:ff9b::4c4c:1516"
     })
     @DisplayName("Should allow valid public IPs")
     void shouldAllowPublicAddresses(String ip) throws UnknownHostException {

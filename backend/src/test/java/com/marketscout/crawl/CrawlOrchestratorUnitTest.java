@@ -95,6 +95,11 @@ class CrawlOrchestratorUnitTest {
             if (e.getId() == null) e.setId(UUID.randomUUID());
             return e;
         });
+        lenient().when(changeEventRepository.saveAndFlush(any(ChangeEvent.class))).thenAnswer(invocation -> {
+            ChangeEvent e = invocation.getArgument(0);
+            if (e.getId() == null) e.setId(UUID.randomUUID());
+            return e;
+        });
     }
 
     @Test
@@ -144,7 +149,8 @@ class CrawlOrchestratorUnitTest {
             .hasMessageContaining("Blocked");
 
         verify(crawlMetrics).incrementBlocked();
-        assertThat(url.getStatus()).isEqualTo("URL_BLOCKED");
+        assertThat(url.getStatus()).isEqualTo("FETCH_FAILED");
+        assertThat(url.getLastErrorCode()).isEqualTo("URL_BLOCKED");
         verify(monitoredUrlRepository).save(url);
     }
 
@@ -342,7 +348,7 @@ class CrawlOrchestratorUnitTest {
 
         instantOrchestrator.run(job);
 
-        verify(changeEventRepository).save(any(ChangeEvent.class));
+        verify(changeEventRepository).saveAndFlush(any(ChangeEvent.class));
         verify(alertOutbox).enqueue(any(ChangeEvent.class));
         verify(crawlMetrics).incrementSuccess();
         // Zero confirmation jobs queued because delay is 0

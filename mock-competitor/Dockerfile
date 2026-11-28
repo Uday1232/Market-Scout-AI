@@ -1,4 +1,6 @@
-FROM node:20-alpine
+# Pinned multi-arch Node 20 Alpine for Mock Competitor
+# Supports linux/amd64 and linux/arm64
+FROM node:20.18.3-alpine3.21
 
 WORKDIR /app
 

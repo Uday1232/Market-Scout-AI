@@ -47,7 +47,7 @@ public class IpBlocklist {
         addIpv6Cidr("fc00::/7");
         addIpv6Cidr("fe80::/10");
         addIpv6Cidr("ff00::/8");
-        addIpv6Cidr("64:ff9b::/96");
+        // Note: 64:ff9b::/96 (NAT64 WKP) is unwrapped and evaluated against IPv4 CIDR ranges below
     }
 
     private void addIpv4Cidr(String cidr) {
@@ -113,6 +113,18 @@ public class IpBlocklist {
                 }
             }
 
+            // Check for NAT64 Well-Known Prefix (64:ff9b::/96) per RFC 6052
+            // Unpack and validate the underlying IPv4 address against IPv4 blocked ranges
+            if (isNat64WellKnownPrefix(rawBytes)) {
+                byte[] ipv4Bytes = Arrays.copyOfRange(rawBytes, 12, 16);
+                try {
+                    InetAddress unwrapped = InetAddress.getByAddress(ipv4Bytes);
+                    return isBlocked(unwrapped);
+                } catch (UnknownHostException e) {
+                    return true;
+                }
+            }
+
             BigInteger ipVal = new BigInteger(1, rawBytes);
             for (CidrRange range : ipv6Ranges) {
                 if (range.matches(ipVal, 128)) {
@@ -135,5 +147,21 @@ public class IpBlocklist {
             }
         }
         return bytes[10] == (byte) 0xff && bytes[11] == (byte) 0xff;
+    }
+
+    private boolean isNat64WellKnownPrefix(byte[] bytes) {
+        if (bytes.length != 16) {
+            return false;
+        }
+        // 64:ff9b::/96 => bytes 0..11 are: 0x00, 0x64, 0xff, 0x9b, followed by 8 zero bytes
+        if (bytes[0] != 0x00 || bytes[1] != 0x64 || bytes[2] != (byte) 0xff || bytes[3] != (byte) 0x9b) {
+            return false;
+        }
+        for (int i = 4; i < 12; i++) {
+            if (bytes[i] != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -5,8 +5,9 @@ export interface User {
   email: string;
   role: Role;
   workspaceId: string;
-  demoWorkspace: boolean;
-  createdAt: string;
+  demoWorkspace?: boolean;
+  isDemo?: boolean;
+  createdAt?: string;
 }
 
 export type UrlStatus =
@@ -44,7 +45,8 @@ export interface Competitor {
 export type JobStatus = 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
 
 export interface JobStatusResponse {
-  id: string;
+  id?: string;
+  jobId?: string;
   monitoredUrlId: string;
   status: JobStatus;
   urlStatus?: string;
@@ -62,33 +64,56 @@ export interface DashboardSummary {
 }
 
 export interface PricingTier {
+  id?: string;
+  tierKey?: string;
   tierName: string;
   tierRank: number;
-  priceAmount: number | null;
-  currency: string | null;
-  billingPeriod: string | null;
-  features: string[];
-  hasUnconfirmedChange: boolean;
-  changeSeverity: string | null;
+  monthlyPrice?: number | null;
+  annualMonthlyPrice?: number | null;
+  priceAmount?: number | null;
+  currency?: string | null;
+  pricingModel?: string | null;
+  priceText?: string | null;
+  billingPeriod?: string | null;
+  features?: string[];
+  hasUnconfirmedChange?: boolean;
+  changeSeverity?: string | null;
+}
+
+export interface LatestChangeSummary {
+  changeEventId: string;
+  severity: string;
+  summaryText: string;
+  detectedAt: string;
 }
 
 export interface CompetitorPricingMatrix {
   competitorId: string;
   competitorName: string;
   domain: string;
+  urlId?: string;
+  url?: string;
   tiers: PricingTier[];
+  latestChange?: LatestChangeSummary | null;
+}
+
+export interface PricingMatrixResponse {
+  competitors: CompetitorPricingMatrix[];
 }
 
 export interface PriceTrendPoint {
-  date: string;
+  timestamp?: string;
+  date?: string;
   price: number;
+  tierName?: string;
 }
 
 export interface PriceTrendSeries {
   competitorId: string;
   competitorName: string;
   currency: string;
-  dataPoints: PriceTrendPoint[];
+  points?: PriceTrendPoint[];
+  dataPoints?: PriceTrendPoint[];
 }
 
 export interface PriceTrendsResponse {

@@ -166,7 +166,7 @@ public class CrawlOrchestrator implements JobExecutor {
         try {
             urlPolicy.validate(targetUrl);
         } catch (UrlBlockedException ube) {
-            persistFailure(url, "URL_BLOCKED", "URL_BLOCKED");
+            persistFailure(url, "FETCH_FAILED", "URL_BLOCKED");
             crawlMetrics.incrementBlocked();
             throw new CrawlException("URL_BLOCKED", ube.getMessage(), ube);
         }
@@ -248,6 +248,7 @@ public class CrawlOrchestrator implements JobExecutor {
         try {
             outcome = pricingExtractor.extract(processed, hasBaseline);
         } catch (Exception e) {
+            log.error("[CrawlOrchestrator] Extraction error for URL {}: {}", url.getId(), e.getMessage(), e);
             String errCode = (e.getMessage() != null && e.getMessage().contains("budget"))
                 ? "BUDGET_EXCEEDED"
                 : "EXTRACTION_FAILED";
@@ -337,7 +338,7 @@ public class CrawlOrchestrator implements JobExecutor {
                 event.setSummaryText(diffResult.summary());
                 event.setRead(false);
                 event.setDetectedAt(Instant.now());
-                changeEventRepository.save(event);
+                changeEventRepository.saveAndFlush(event);
 
                 url.setStatus("NEEDS_REVIEW");
                 url.setLatestSnapshotId(snapshot.getId());
@@ -375,7 +376,7 @@ public class CrawlOrchestrator implements JobExecutor {
                 event.setSummaryText(diffResult.summary());
                 event.setRead(false);
                 event.setDetectedAt(Instant.now());
-                event = changeEventRepository.save(event);
+                event = changeEventRepository.saveAndFlush(event);
 
                 CrawlJob confirmJob = new CrawlJob();
                 confirmJob.setWorkspaceId(url.getWorkspaceId());
@@ -422,7 +423,7 @@ public class CrawlOrchestrator implements JobExecutor {
                 event.setSummaryText(diffResult.summary());
                 event.setRead(false);
                 event.setDetectedAt(Instant.now());
-                event = changeEventRepository.save(event);
+                event = changeEventRepository.saveAndFlush(event);
 
                 savePricePoints(snapshot, candidate, url);
 

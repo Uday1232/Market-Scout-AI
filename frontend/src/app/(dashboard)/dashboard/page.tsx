@@ -46,7 +46,7 @@ export default function DashboardPage() {
         {hasError && <ErrorBanner onRetry={refetchAll} message="Failed to load some dashboard metrics." />}
 
         {/* Demo Interactive Evaluation Sandbox */}
-        {user?.demoWorkspace && (
+        {(user?.demoWorkspace || user?.isDemo) && (
           <DemoScenarioPanel onScenarioComplete={refetchAll} />
         )}
 

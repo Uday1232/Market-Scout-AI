@@ -20,7 +20,7 @@ import { getHumanErrorMessage } from '@/lib/api/errors';
 
 export default function TeamPage() {
   const { user, isAdmin, canWrite, changePassword } = useAuth();
-  const { members, isLoading, error, refetch, deleteMember } = useTeam();
+  const { members, isLoading, error, refetch, deleteMember } = useTeam(isAdmin);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);

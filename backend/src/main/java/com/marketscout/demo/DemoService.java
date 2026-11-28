@@ -89,7 +89,7 @@ public class DemoService {
         // 4. Find mock competitor URL in the demo workspace
         String mockPrefix = mockBaseUrl.replaceAll("/$", "");
         MonitoredUrl mockUrl = monitoredUrlRepository.findAllByWorkspaceId(workspaceId).stream()
-                .filter(u -> u.getUrl().startsWith(mockPrefix) || u.getUrl().contains("/pricing"))
+                .filter(u -> u.getUrl().startsWith(mockPrefix))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Mock competitor URL not found in demo workspace"));
 

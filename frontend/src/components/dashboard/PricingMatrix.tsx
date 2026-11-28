@@ -6,7 +6,9 @@ import { Card, CardHeader, CardContent } from '@/components/ui/Card';
 import { formatCurrency } from '@/lib/utils';
 import { SeverityBadge } from '@/components/ui/Badge';
 
-export function PricingMatrix({ matrix, isLoading }: { matrix: CompetitorPricingMatrix[]; isLoading?: boolean }) {
+export function PricingMatrix({ matrix, isLoading }: { matrix?: CompetitorPricingMatrix[]; isLoading?: boolean }) {
+  const safeMatrix = Array.isArray(matrix) ? matrix : [];
+
   if (isLoading) {
     return (
       <Card>
@@ -18,7 +20,7 @@ export function PricingMatrix({ matrix, isLoading }: { matrix: CompetitorPricing
     );
   }
 
-  if (matrix.length === 0) {
+  if (safeMatrix.length === 0) {
     return (
       <Card>
         <CardHeader title="Competitive Pricing Matrix" description="Current baseline price points per competitor and tier." />
@@ -45,13 +47,14 @@ export function PricingMatrix({ matrix, isLoading }: { matrix: CompetitorPricing
                 <th className="py-3 px-6">Competitor</th>
                 <th className="py-3 px-4">Tier / Plan</th>
                 <th className="py-3 px-4">Price</th>
-                <th className="py-3 px-4">Billing</th>
-                <th className="py-3 px-6">Included Features</th>
+                <th className="py-3 px-4">Billing Model</th>
+                <th className="py-3 px-6">Latest Change</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {matrix.map((comp) => {
-                if (comp.tiers.length === 0) {
+              {safeMatrix.map((comp) => {
+                const tiers = comp.tiers || [];
+                if (tiers.length === 0) {
                   return (
                     <tr key={comp.competitorId} className="hover:bg-slate-50/50">
                       <td className="py-3.5 px-6 font-bold text-slate-900">{comp.competitorName}</td>
@@ -62,11 +65,11 @@ export function PricingMatrix({ matrix, isLoading }: { matrix: CompetitorPricing
                   );
                 }
 
-                return comp.tiers.map((tier, idx) => (
-                  <tr key={`${comp.competitorId}-${tier.tierName}`} className="hover:bg-slate-50/50 transition-colors">
+                return tiers.map((tier, idx) => (
+                  <tr key={`${comp.competitorId}-${tier.id || tier.tierKey || tier.tierName || idx}`} className="hover:bg-slate-50/50 transition-colors">
                     {idx === 0 ? (
                       <td
-                        rowSpan={comp.tiers.length}
+                        rowSpan={tiers.length}
                         className="py-3.5 px-6 font-bold text-slate-900 align-top border-r border-slate-100/60"
                       >
                         <span className="block">{comp.competitorName}</span>
@@ -84,34 +87,35 @@ export function PricingMatrix({ matrix, isLoading }: { matrix: CompetitorPricing
                     </td>
 
                     <td className="py-3.5 px-4 font-bold text-slate-900">
-                      {formatCurrency(tier.priceAmount, tier.currency)}
+                      {tier.priceText || (tier.monthlyPrice != null ? formatCurrency(tier.monthlyPrice, tier.currency || 'USD') : tier.priceAmount != null ? formatCurrency(tier.priceAmount, tier.currency || 'USD') : 'N/A')}
                     </td>
 
                     <td className="py-3.5 px-4 text-slate-500 uppercase text-[10px] font-mono">
-                      {tier.billingPeriod || 'N/A'}
+                      {tier.pricingModel || tier.billingPeriod || 'N/A'}
                     </td>
 
-                    <td className="py-3.5 px-6 text-slate-600 max-w-md">
-                      {tier.features && tier.features.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {tier.features.slice(0, 4).map((f, fIdx) => (
-                            <span
-                              key={fIdx}
-                              className="inline-block bg-slate-100 px-2 py-0.5 rounded text-[10px] text-slate-700"
-                            >
-                              {f}
+                    {idx === 0 ? (
+                      <td
+                        rowSpan={tiers.length}
+                        className="py-3.5 px-6 text-slate-600 max-w-md align-top border-l border-slate-100/60"
+                      >
+                        {comp.latestChange ? (
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <SeverityBadge severity={comp.latestChange.severity} />
+                              <span className="text-[11px] text-slate-700 font-medium">
+                                {comp.latestChange.summaryText}
+                              </span>
+                            </div>
+                            <span className="text-[10px] text-slate-400">
+                              {new Date(comp.latestChange.detectedAt).toLocaleDateString()}
                             </span>
-                          ))}
-                          {tier.features.length > 4 && (
-                            <span className="text-[10px] text-slate-400 self-center">
-                              +{tier.features.length - 4} more
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-slate-400 italic">None listed</span>
-                      )}
-                    </td>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 italic">No recent changes</span>
+                        )}
+                      </td>
+                    ) : null}
                   </tr>
                 ));
               })}

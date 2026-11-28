@@ -1,0 +1,202 @@
+# MarketScout AI — Production Compose Configuration (Phase 12)
+# Multi-container defense-in-depth deployment on Ubuntu LTS
+
+services:
+  caddy:
+    image: caddy:2.9.1-alpine
+    container_name: marketscout-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - marketscout-net
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    user: "10001:10001"
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: marketscout-frontend
+    restart: unless-stopped
+    networks:
+      - marketscout-net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "1001:1001"
+    deploy:
+      resources:
+        limits:
+          memory: 250m
+    mem_limit: 250m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e 'require(\"http\").get(\"http://127.0.0.1:3000\", (r) => process.exit(r.statusCode === 200 || r.statusCode === 307 || r.statusCode === 302 ? 0 : 1))'"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: marketscout-backend
+    restart: unless-stopped
+    networks:
+      - marketscout-net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "10001:10001"
+    env_file:
+      - ${ENV_FILE:-/opt/marketscout/.env.prod}
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    mem_limit: 700m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"UP\"' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16.8-alpine3.21
+    container_name: marketscout-postgres
+    restart: unless-stopped
+    networks:
+      - marketscout-net
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - ${ENV_FILE:-/opt/marketscout/.env.prod}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "70:70"
+    deploy:
+      resources:
+        limits:
+          memory: 400m
+    mem_limit: 400m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-marketscout} -d $${POSTGRES_DB:-marketscout}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mock:
+    build:
+      context: ../mock-competitor
+      dockerfile: Dockerfile
+    container_name: marketscout-mock
+    restart: unless-stopped
+    networks:
+      - marketscout-net
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "1000:1000"
+    env_file:
+      - ${ENV_FILE:-/opt/marketscout/.env.prod}
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e 'require(\"http\").get(\"http://127.0.0.1:4000/robots.txt\", (r) => process.exit(r.statusCode === 200 ? 0 : 1))'"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  marketscout-net:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

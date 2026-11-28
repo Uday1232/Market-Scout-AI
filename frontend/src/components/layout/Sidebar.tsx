@@ -74,7 +74,7 @@ export function Sidebar() {
               <Badge variant={user?.role === 'ADMIN' ? 'purple' : 'default'} className="text-[10px] py-0 px-1.5">
                 {user?.role || 'VIEWER'}
               </Badge>
-              {user?.demoWorkspace && (
+              {(user?.demoWorkspace || user?.isDemo) && (
                 <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1 rounded font-mono">DEMO</span>
               )}
             </div>

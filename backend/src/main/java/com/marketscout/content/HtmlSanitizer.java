@@ -93,6 +93,14 @@ public class HtmlSanitizer {
 
     private boolean isHidden(Element el) {
         if (el.hasAttr("hidden")) {
+            // Special case for Next.js / React streaming SSR:
+            // React Suspense renders streamed segments as <div hidden id="S:0">...</div>
+            // which are swapped into the DOM by runtime script $RC("B:0", "S:0").
+            // Stripping id="S:*" would discard legitimate server-streamed content.
+            String id = el.id();
+            if (id != null && (id.startsWith("S:") || id.startsWith("s:"))) {
+                return false;
+            }
             return true;
         }
         if ("true".equalsIgnoreCase(el.attr("aria-hidden"))) {
@@ -111,7 +119,12 @@ public class HtmlSanitizer {
             return true;
         }
         if (OPACITY_ZERO.matcher(style).find()) {
-            return true;
+            // In modern SSR hydration/animation libraries (e.g. Next.js / Tailwind / Framer Motion),
+            // entire active content sections start at initial opacity:0 before client animation triggers.
+            // Only strip leaf/text-only nodes or small snippets attempting prompt injection, not large container subtrees.
+            if (el.childrenSize() == 0 || el.text().length() < 300) {
+                return true;
+            }
         }
         if (FONT_SIZE_ZERO.matcher(style).find()) {
             return true;

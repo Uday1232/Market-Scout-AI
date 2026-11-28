@@ -33,8 +33,11 @@ export function AddUrlModal({ competitorId, competitorName, isOpen, onClose }: A
       return;
     }
 
-    if (!trimmedUrl.startsWith('https://')) {
-      setError('Monitored page URLs must strictly use HTTPS (e.g. https://domain.com/pricing).');
+    const isHttps = trimmedUrl.startsWith('https://');
+    const isLocalDev = trimmedUrl.startsWith('http://localhost') || trimmedUrl.startsWith('http://127.0.0.1');
+
+    if (!isHttps && !isLocalDev) {
+      setError('Monitored page URLs must use HTTPS (e.g. https://domain.com/pricing), or http://localhost in local development.');
       return;
     }
 

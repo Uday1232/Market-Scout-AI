@@ -1,0 +1,55 @@
+{
+    admin off
+    servers {
+        trusted_proxies static private_ranges
+    }
+}
+
+{$APP_DOMAIN} {
+    # Request body size limit (1 MB max)
+    request_body {
+        max_size 1MB
+    }
+
+    # Production HTTP security response headers
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Cross-Origin-Opener-Policy "same-origin"
+    }
+
+    # Reverse proxy container health check
+    handle /healthz {
+        respond "OK" 200
+    }
+
+    # Spring Boot backend API reverse proxy
+    handle /api/* {
+        reverse_proxy backend:8080 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Next.js frontend standalone reverse proxy
+    handle {
+        reverse_proxy frontend:3000
+    }
+}
+
+{$MOCK_DOMAIN} {
+    # Health check
+    handle /healthz {
+        respond "OK" 200
+    }
+
+    # Mock Competitor service
+    handle {
+        reverse_proxy mock:4000
+    }
+}

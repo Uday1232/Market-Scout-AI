@@ -42,6 +42,18 @@ class AuditLoggerTest {
     }
 
     @Test
+    @DisplayName("ClientIpResolver uses X-Forwarded-For when direct peer matches trusted CIDR subnet")
+    void usesForwardedWhenTrustedSubnet() {
+        ClientIpResolver resolver = new ClientIpResolver("172.28.0.0/24,127.0.0.1");
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("172.28.0.2");
+        request.addHeader("X-Forwarded-For", "198.51.100.55");
+
+        String resolved = resolver.resolveClientIp(request);
+        assertThat(resolved).isEqualTo("198.51.100.55");
+    }
+
+    @Test
     @DisplayName("AuditLogger strips sensitive keys before writing JSON details")
     void stripsSensitiveKeysFromAuditDetails() {
         AuditLogRepository repository = mock(AuditLogRepository.class);

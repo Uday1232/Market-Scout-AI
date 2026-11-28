@@ -37,7 +37,6 @@ export function useCompetitors() {
     mutationFn: ({
       competitorId,
       url,
-      pageType = 'PRICING',
       scanFrequency = 'DAILY',
     }: {
       competitorId: string;
@@ -47,7 +46,7 @@ export function useCompetitors() {
     }) =>
       apiFetch<MonitoredUrl>(`/competitors/${competitorId}/urls`, {
         method: 'POST',
-        body: JSON.stringify({ url, pageType, scanFrequency }),
+        body: JSON.stringify({ url, scanFrequency }),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['competitors'] });

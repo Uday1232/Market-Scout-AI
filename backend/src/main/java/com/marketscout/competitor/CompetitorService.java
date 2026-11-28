@@ -117,6 +117,9 @@ public class CompetitorService {
 
         // 3. Domain match check (URL host must equal competitor domain or be a subdomain of it)
         String compDomain = competitor.getDomain().toLowerCase(Locale.ROOT).trim();
+        if (compDomain.contains(":")) {
+            compDomain = compDomain.substring(0, compDomain.indexOf(':'));
+        }
         String urlHost = validated.host().toLowerCase(Locale.ROOT).trim();
         if (!urlHost.equals(compDomain) && !urlHost.endsWith("." + compDomain)) {
             throw new UrlBlockedException("URL host [" + urlHost + "] does not match competitor domain [" + compDomain + "]");

@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
 import { CreateMemberResponse, Role, TeamMember } from '../types';
 
-export function useTeam() {
+export function useTeam(enabled: boolean = true) {
   const queryClient = useQueryClient();
 
   const { data: members = [], isLoading, error, refetch } = useQuery<TeamMember[]>({
     queryKey: ['team', 'members'],
     queryFn: () => apiFetch<TeamMember[]>('/members'),
+    enabled,
   });
 
   const createMemberMutation = useMutation({
