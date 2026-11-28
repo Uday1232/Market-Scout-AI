@@ -13,7 +13,7 @@ COPY src ./src
 RUN mvn -B clean package -DskipTests
 
 # Production runtime stage
-FROM eclipse-temurin:21.0.6_7-jre-alpine AS runner
+FROM eclipse-temurin:24.0.2_12-jre-alpine AS runner
 
 # Security: Non-root user with dedicated UID/GID (10001)
 RUN addgroup -g 10001 -S marketscout && \
