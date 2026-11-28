@@ -28,7 +28,7 @@
 		<bucket4j.version>8.10.1</bucket4j.version>
 		<crawler-commons.version>1.6</crawler-commons.version>
 		<jacoco.version>0.8.16</jacoco.version>
-		<owasp.version>12.1.0</owasp.version>
+		<owasp.version>13.0.0</owasp.version>
 	</properties>
 
 	<dependencyManagement>
