@@ -20,7 +20,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<archunit.version>1.3.0</archunit.version>
+		<archunit.version>1.5.1</archunit.version>
 		<testcontainers.version>1.21.4</testcontainers.version>
 		<wiremock.version>3.12.0</wiremock.version>
 		<jsoup.version>1.18.3</jsoup.version>
